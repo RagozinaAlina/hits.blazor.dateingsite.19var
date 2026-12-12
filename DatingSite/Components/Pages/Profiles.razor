@@ -1,5 +1,86 @@
-﻿<h3>Profiles</h3>
+﻿@page "/profiles"
+@rendermode InteractiveServer
+@using DatingSite.Models
+@using DatingSite.Services
+@inject DatingService DatingService
+@inject NavigationManager Nav
+
+
+<h3>Поиск анкет</h3>
+
+@if (DatingService.CurrentUser == null)
+{
+    <div class="alert alert-warning">
+        Вы не авторизованы. <a href="/register">Зарегистрируйтесь</a>, чтобы писать сообщения, или выберите тестовый профиль:
+        <button class="btn btn-sm btn-outline-dark ms-2" @onclick="() => LoginAs(1)">Войти как Анна</button>
+    </div>
+}
+else
+{
+    <div class="alert alert-success">
+        Вы вошли как: <strong>@DatingService.CurrentUser.Name</strong>
+    </div>
+}
+
+<!-- Панель поиска и фильтрации-->
+<div class="row g-3 mb-4">
+    <div class="col-md-5">
+        <input type="text" class="form-control" placeholder="Поиск по имени или городу..." @bind="SearchQuery" @bind:event="oninput" />
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" @bind="selectedInterestId">
+            <option value="0">Все интересы</option>
+            @foreach (var interest in DatingService.AllInterests)
+            {
+                <option value="@interest.Id">@interest.Name</option>
+            }
+        </select>
+    </div>
+</div>
+
+<!--Список карточек-->
+<div class="row">
+    @foreach (var profile in FilteredProfiles)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">@profile.Name, @profile.Age</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">@profile.City</h6>
+                    <p class="card-text">@profile.Bio</p>
+                    <div class="mb-3">
+                        @foreach (var tag in profile.Interests)
+                        {
+                            <span class="badge bg-info text-dark me-1">@tag.Name</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <button class="btn btn-primary w-100"
+                            disabled="@(DatingService.CurrentUser == null)"
+                            @onclick="() => OpenChat(profile.Id)">
+                        Написать сообщение
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
 
 @code {
+    private string searchQuery = string.Empty;
+    private int selectedInterestId = 0;
 
+    private IEnumerable<UserProfile> FilteredProfiles =>
+        DatingService.SearchProfiles(searchQuery, selectedInterestId);
+
+    private void LoginAs(int id)
+    {
+        DatingService.CurrentUser = DatingService.Profiles.FirstOrDefault(p => p.Id == id);
+    }
+
+    private void OpenChat(int targetUserId)
+    {
+        Nav.NavigateTo($"/chat/{targetUserId}");
+    }
 }
