@@ -1,0 +1,70 @@
+﻿@page "/register"
+@rendermode InteractiveServer
+@using DatingSite.Models
+@using DatingSite.Services
+@inject DatingService DatingService
+@inject NavigationManager Nav
+
+<h3>Регистрация анкеты</h3>
+
+<EditForm Model="@newProfile" OnValidSubmit="HandleRegistraction" class="card p-4 shadow-sm" style="max-width: 500px;">
+    <DataAnnotationsValidator/>
+    <ValidationSummary class=" text-danger" />
+
+    <div class="mb-3">
+        <label class="form-label">Имя:</label>
+        <InputText @bind-Value="newProfile.Name" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Возраст:</label>
+        <InputNumber @bind-Value="newProfile.Age" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Город:</label>
+        <InputText @bind-Value="newProfile.City" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">О себе:</label>
+        <InputTextArea @bind-Value="newProfile.Bio" class="form-control" rows="3" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Выбирите интересы:</label>
+        @foreach (var interest in DatingService.AllInterest)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="int_@interest.Id"
+                    checked="@selectedInterestIds.Contains(interest.Id)"
+                    @onchange="(e) => ToggleInterest(interest.Id, e.Value)" />
+                <label class="form-check-label" for="int_@interest.Id">@interest.Name</label>
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Создать профиль</button>
+</EditForm>
+
+@code {
+    private UserProfile newProfile = new();
+    private HashSet<int> selectedInterestIds = new();
+
+    private void ToggleInterest(int id, object? isChecked)
+    {
+        if (isChecked id bool checkedValue && checkedValue)
+    selectedInterestIds.Add(id);
+    else
+            selectedInterestIds.Remove(id);
+    }
+
+    private void HandleRegistraction()
+    {
+        newProfile.Interests = DatingService.AllInterests.Where(i => selectedInterestIds.Contains(i.Id)).ToList();
+        DatingService.RegisterUser(newProfile);
+        Nav.NavigateTo("/profiles");
+    }
+
+
+}
