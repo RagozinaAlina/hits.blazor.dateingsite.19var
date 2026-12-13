@@ -1,5 +1,82 @@
-﻿<h3>Chat</h3>
+﻿@page "/chat/{TargetUserId:int}"
+@rendermode InteractiveServer
+@implements IDisposable
+@using DatingApp.Models
+@using DatingApp.Services
+@inject DatingService DatingService
+@inject NavigationManager Nav
+
+@if (DatingService.CurrentUser == null || targetUser == null)
+{
+    <p>Пользователь не найден или вы не авторизованы. <a href="/profiles">Вернуться к анкетам</a></p>
+}
+else
+{
+    <h3>Чат с @targetUser.Name</h3>
+
+    <div class="card shadow-sm" style="max-width: 600px;">
+        <div class="card-body" style="height: 350px; overflow-y: auto; background-color: #f8f9fa;">
+            @foreach (var msg in Conversation)
+            {
+                bool isMine = msg.SenderId == DatingService.CurrentUser.Id;
+                <div class="d-flex mb-2 @(isMine ? "justify-content-end" : "justify-content-start")">
+                    <div class="p-2 rounded @(isMine ? "bg-primary text-white" : "bg-white border")" style="max-width: 75%;">
+                        <div>@msg.Text</div>
+                        <small class="@(isMine ? "text-light" : "text-muted")" style="font-size: 0.7rem;">
+                            @msg.SentAt.ToString("HH:mm")
+                        </small>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="card-footer">
+            <div class="input-group">
+                <input type="text" class="form-control" placeholder="Введите сообщение..."
+                       @bind="messageText" @onkeyup="HandleKeyUp" />
+                <button class="btn btn-primary" @onclick="Send">Отправить</button>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
+    [Parameter] public int TargetUserId { get; set; }
 
+    private UserProfile? targetUser;
+    private string messageText = string.Empty;
+
+    private List<ChatMessage> Conversation =>
+        DatingService.CurrentUser != null
+            ? DatingService.GetConversation(DatingService.CurrentUser.Id, TargetUserId)
+            : new List<ChatMessage>();
+
+    protected override void OnInitialized()
+    {
+        targetUser = DatingService.Profiles.FirstOrDefault(p => p.Id == TargetUserId);
+        DatingService.OnMessageSent += RefreshChat;
+    }
+
+    private void Send()
+    {
+        if (DatingService.CurrentUser != null && !string.IsNullOrWhiteSpace(messageText))
+        {
+            DatingService.SendMessage(DatingService.CurrentUser.Id, TargetUserId, messageText);
+            messageText = string.Empty;
+        }
+    }
+
+    private void HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") Send();
+    }
+
+    private void RefreshChat()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        DatingService.OnMessageSent -= RefreshChat;
+    }
 }
