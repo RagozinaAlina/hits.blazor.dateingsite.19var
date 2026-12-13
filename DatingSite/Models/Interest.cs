@@ -1,6 +1,6 @@
 ﻿namespace DatingSite.Models
 {
-    public class Interestcs
+    public class Interest
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;

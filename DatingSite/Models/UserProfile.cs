@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 namespace DatingSite.Models
 {
-    public class UserProfilecs
+    public class UserProfile
     {
         public int Id { get; set; }
 

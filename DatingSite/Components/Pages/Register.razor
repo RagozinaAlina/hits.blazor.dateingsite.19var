@@ -1,15 +1,13 @@
 ﻿@page "/register"
 @rendermode InteractiveServer
-@using DatingSite.Models
-@using DatingSite.Services
 @inject DatingService DatingService
 @inject NavigationManager Nav
 
 <h3>Регистрация анкеты</h3>
 
-<EditForm Model="@newProfile" OnValidSubmit="HandleRegistraction" class="card p-4 shadow-sm" style="max-width: 500px;">
-    <DataAnnotationsValidator/>
-    <ValidationSummary class=" text-danger" />
+<EditForm Model="@newProfile" OnValidSubmit="HandleRegistration" FormName="RegisterForm" class="card p-4 shadow-sm" style="max-width: 500px;">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="text-danger" />
 
     <div class="mb-3">
         <label class="form-label">Имя:</label>
@@ -32,13 +30,13 @@
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Выбирите интересы:</label>
-        @foreach (var interest in DatingService.AllInterest)
+        <label class="form-label">Выберите интересы:</label>
+        @foreach (var interest in DatingService.AllInterests)
         {
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="int_@interest.Id"
-                    checked="@selectedInterestIds.Contains(interest.Id)"
-                    @onchange="(e) => ToggleInterest(interest.Id, e.Value)" />
+                       checked="@selectedInterestIds.Contains(interest.Id)"
+                       @onchange="(e) => ToggleInterest(interest.Id, e.Value)" />
                 <label class="form-check-label" for="int_@interest.Id">@interest.Name</label>
             </div>
         }
@@ -53,17 +51,19 @@
 
     private void ToggleInterest(int id, object? isChecked)
     {
-        if (isChecked id bool checkedValue && checkedValue) selectedInterestIds.Add(id);
-    else
+        if (isChecked is bool checkedValue && checkedValue)
+            selectedInterestIds.Add(id);
+        else
             selectedInterestIds.Remove(id);
     }
 
-    private void HandleRegistraction()
+    private void HandleRegistration()
     {
-        newProfile.Interests = DatingService.AllInterests.Where(i => selectedInterestIds.Contains(i.Id)).ToList();
+        newProfile.Interests = DatingService.AllInterests
+            .Where(i => selectedInterestIds.Contains(i.Id))
+            .ToList();
+
         DatingService.RegisterUser(newProfile);
         Nav.NavigateTo("/profiles");
     }
-
-
 }

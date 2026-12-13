@@ -41,7 +41,7 @@ namespace DatingSite
 
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
-            builder.Services.AddSingleton<DatingApp.Services.DatingService>();
+            builder.Services.AddSingleton<DatingSite.Services.DatingService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
