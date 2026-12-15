@@ -7,8 +7,8 @@
 
 @if (DatingService.CurrentUser == null)
 {
-    <div class="alert alert-warning">
-        Вы не авторизованы. <a href="/register">Зарегистрируйтесь</a>, чтобы писать сообщения.
+    <div class="alert alert-warning">Вы не авторизованы. <a href="/register">Зарегистрируйтесь</a>, чтобы писать сообщения, или войдите без регистрации:
+        <button class="btn btn-sm btn-outline-dark ms-2" @onclick="LoginAsGuest">Войти как гость</button>
     </div>
 }
 else
@@ -18,15 +18,15 @@ else
     </div>
 }
 
-<!-- Панель поиска и фильтрации-->
 <div class="row g-3 mb-4">
     <div class="col-md-5">
-        <input type="text" class="form-control" placeholder="Поиск по имени или городу..." @bind="searchQuery" @bind:event="oninput" />
+        <input type="text" class="form-control" placeholder="Поиск по имени или городу..."
+               value="@searchQuery" @oninput="OnSearchChanged" />
     </div>
     <div class="col-md-4">
-        <select class="form-select" @bind="selectedInterestId">
+        <select class="form-select" value="@selectedInterestId" @onchange="OnInterestChanged">
             <option value="0">Все интересы</option>
-            @foreach (var interest in DatingService.AllInterests)
+            @foreach (var interest in allInterests)
             {
                 <option value="@interest.Id">@interest.Name</option>
             }
@@ -34,9 +34,8 @@ else
     </div>
 </div>
 
-<!--Список карточек-->
 <div class="row">
-    @foreach (var profile in FilteredProfiles)
+    @foreach (var profile in filteredProfiles)
     {
         <div class="col-md-4 mb-3">
             <div class="card h-100 shadow-sm">
@@ -67,16 +66,51 @@ else
     private string searchQuery = string.Empty;
     private int selectedInterestId = 0;
 
-    private IEnumerable<UserProfile> FilteredProfiles =>
-        DatingService.SearchProfiles(searchQuery, selectedInterestId);
+    private List<Interest> allInterests = new();
+    private List<UserProfile> filteredProfiles = new();
+    private List<UserProfile> allUsersForLogin = new();
 
-    private void LoginAs(int id)
+    protected override async Task OnInitializedAsync()
     {
-        DatingService.CurrentUser = DatingService.Profiles.FirstOrDefault(p => p.Id == id);
+        allInterests = await DatingService.GetAllInterestsAsync();
+        allUsersForLogin = await DatingService.SearchProfilesAsync("", 0);
+        await LoadProfilesAsync();
+    }
+
+    private async Task LoadProfilesAsync()
+    {
+        filteredProfiles = await DatingService.SearchProfilesAsync(searchQuery, selectedInterestId);
+    }
+
+    private async Task OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? string.Empty;
+        await LoadProfilesAsync();
+    }
+
+    private async Task OnInterestChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int id))
+        {
+            selectedInterestId = id;
+            await LoadProfilesAsync();
+        }
+    }
+
+    private async Task LoginAs(UserProfile user)
+    {
+        DatingService.CurrentUser = user;
+        await LoadProfilesAsync();
     }
 
     private void OpenChat(int targetUserId)
     {
         Nav.NavigateTo($"/chat/{targetUserId}");
+    }
+
+    private async Task LoginAsGuest()
+    {
+        await DatingService.LoginAsGuestAsync();
+        await LoadProfilesAsync();
     }
 }

@@ -1,8 +1,10 @@
 ﻿@page "/chat/{TargetUserId:int}"
 @rendermode InteractiveServer
 @implements IDisposable
+@using DatingSite.Models
+@using DatingSite.Services
 @inject DatingService DatingService
-@inject NavigationManager Nav
+@inject ChatNotificationService ChatNotifier
 
 @if (DatingService.CurrentUser == null || targetUser == null)
 {
@@ -14,7 +16,7 @@ else
 
     <div class="card shadow-sm" style="max-width: 600px;">
         <div class="card-body" style="height: 350px; overflow-y: auto; background-color: #f8f9fa;">
-            @foreach (var msg in Conversation)
+            @foreach (var msg in conversation)
             {
                 bool isMine = msg.SenderId == DatingService.CurrentUser.Id;
                 <div class="d-flex mb-2 @(isMine ? "justify-content-end" : "justify-content-start")">
@@ -42,39 +44,45 @@ else
 
     private UserProfile? targetUser;
     private string messageText = string.Empty;
+    private List<ChatMessage> conversation = new();
 
-    private List<ChatMessage> Conversation =>
-        DatingService.CurrentUser != null
-            ? DatingService.GetConversation(DatingService.CurrentUser.Id, TargetUserId)
-            : new List<ChatMessage>();
-
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        targetUser = DatingService.Profiles.FirstOrDefault(p => p.Id == TargetUserId);
-        DatingService.OnMessageSent += RefreshChat;
+        targetUser = await DatingService.GetProfileByIdAsync(TargetUserId);
+        await LoadMessagesAsync();
+        ChatNotifier.OnMessageSent += RefreshChat;
     }
 
-    private void Send()
+    private async Task LoadMessagesAsync()
+    {
+        if (DatingService.CurrentUser != null)
+        {
+            conversation = await DatingService.GetConversationAsync(DatingService.CurrentUser.Id, TargetUserId);
+        }
+    }
+
+    private async Task Send()
     {
         if (DatingService.CurrentUser != null && !string.IsNullOrWhiteSpace(messageText))
         {
-            DatingService.SendMessage(DatingService.CurrentUser.Id, TargetUserId, messageText);
+            await DatingService.SendMessageAsync(DatingService.CurrentUser.Id, TargetUserId, messageText);
             messageText = string.Empty;
         }
     }
 
-    private void HandleKeyUp(KeyboardEventArgs e)
+    private async Task HandleKeyUp(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter") Send();
+        if (e.Key == "Enter") await Send();
     }
 
-    private void RefreshChat()
+    private async void RefreshChat()
     {
-        InvokeAsync(StateHasChanged);
+        await LoadMessagesAsync();
+        await InvokeAsync(StateHasChanged);
     }
 
     public void Dispose()
     {
-        DatingService.OnMessageSent -= RefreshChat;
+        ChatNotifier.OnMessageSent -= RefreshChat;
     }
 }

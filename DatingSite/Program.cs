@@ -33,6 +33,12 @@ namespace DatingSite
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+            builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
+    options.UseSqlServer(connectionString), ServiceLifetime.Scoped);
+
+            builder.Services.AddSingleton<DatingSite.Services.ChatNotificationService>();
+            builder.Services.AddScoped<DatingSite.Services.DatingService>();
+
 
             builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
                 .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -41,7 +47,7 @@ namespace DatingSite
 
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
-            builder.Services.AddSingleton<DatingSite.Services.DatingService>();
+            
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
