@@ -8,8 +8,7 @@
 @if (DatingService.CurrentUser == null)
 {
     <div class="alert alert-warning">
-        Вы не авторизованы. <a href="/register">Зарегистрируйтесь</a>, чтобы писать сообщения, или выберите тестовый профиль:
-        <button class="btn btn-sm btn-outline-dark ms-2" @onclick="() => LoginAs(1)">Войти как Анна</button>
+        Вы не авторизованы. <a href="/register">Зарегистрируйтесь</a>, чтобы писать сообщения.
     </div>
 }
 else

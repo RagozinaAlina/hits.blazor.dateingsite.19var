@@ -58,6 +58,56 @@ namespace DatingSite.Services
                 Bio = "Ищу компанию для походов на концерты и занятий спортом.",
                 Interests = new List<Interest> { AllInterests[1], AllInterests[4] }
             });
+
+            Profiles.Add(new UserProfile
+            {
+                Id = 4,
+                Name = "Дмитрий",
+                Age = 27,
+                City = "Санкт-Петербург",
+                Bio = "Обожаю походы с палатками, настольные игры и фантастику.",
+                Interests = new List<Interest> { AllInterests[3], AllInterests[5] } 
+            });
+
+            Profiles.Add(new UserProfile
+            {
+                Id = 5,
+                Name = "София",
+                Age = 23,
+                City = "Екатеринбург",
+                Bio = "Играю на гитаре, изучаю фронтенд и обожаю авторское кино.",
+                Interests = new List<Interest> { AllInterests[0], AllInterests[2], AllInterests[4] } 
+            });
+
+            Profiles.Add(new UserProfile
+            {
+                Id = 6,
+                Name = "Артём",
+                Age = 24,
+                City = "Тюмень",
+                Bio = "Хожу в тренажерный зал, по вечерам смотрю триллеры и читаю биографии.",
+                Interests = new List<Interest> { AllInterests[1], AllInterests[2], AllInterests[5] } 
+            });
+
+            Profiles.Add(new UserProfile
+            {
+                Id = 7,
+                Name = "Виктория",
+                Age = 26,
+                City = "Казань",
+                Bio = "Мечтаю объехать всю Азию, коллекционирую виниловые пластинки.",
+                Interests = new List<Interest> { AllInterests[3], AllInterests[4] } 
+            });
+
+            Profiles.Add(new UserProfile
+            {
+                Id = 8,
+                Name = "Илья",
+                Age = 29,
+                City = "Новосибирск",
+                Bio = "Бэкенд-разработчик, в свободное время катаюсь на сноуборде и хожу на квизы.",
+                Interests = new List<Interest> { AllInterests[0], AllInterests[1], AllInterests[3] }
+            });
         }
 
         // Регистрация нового профиля
