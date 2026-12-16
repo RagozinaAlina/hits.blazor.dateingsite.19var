@@ -100,6 +100,34 @@ namespace DatingSite.Services
                 .ToListAsync();
         }
 
+        public async Task ClearConversationAsync(int user1Id, int user2Id)
+        {
+            using var db = await _dbFactory.CreateDbContextAsync();
+
+            await db.Messages
+                .Where(m => (m.SenderId == user1Id && m.ReceiverId == user2Id) ||
+                            (m.SenderId == user2Id && m.ReceiverId == user1Id))
+                .ExecuteDeleteAsync();
+
+            _chatNotifier.NotifyMessageSent();
+        }
+
+        public async Task<List<UserProfile>> GetChatPartnersAsync(int currentUserId)
+        {
+            using var db = await _dbFactory.CreateDbContextAsync();
+
+            var partnerIds = await db.Messages
+                .Where(m => m.SenderId == currentUserId || m.ReceiverId == currentUserId)
+                .Select(m => m.SenderId == currentUserId ? m.ReceiverId : m.SenderId)
+                .Distinct()
+                .ToListAsync();
+
+            return await db.Profiles
+                .Where(p => partnerIds.Contains(p.Id))
+                .ToListAsync();
+        }
+
+
         public async Task LoginAsGuestAsync()
         {
             using var db = await _dbFactory.CreateDbContextAsync();
@@ -123,6 +151,28 @@ namespace DatingSite.Services
 
             CurrentUser = guest;
         }
+        public async Task DeleteProfileAsync(int profileId)
+        {
+            using var db = await _dbFactory.CreateDbContextAsync();
 
+            await db.Messages
+                .Where(m => m.SenderId == profileId || m.ReceiverId == profileId)
+                .ExecuteDeleteAsync();
+
+            var profile = await db.Profiles
+                .Include(p => p.Interests)
+                .FirstOrDefaultAsync(p => p.Id == profileId);
+
+            if (profile != null)
+            {
+                db.Profiles.Remove(profile);
+                await db.SaveChangesAsync();
+            }
+
+            if (CurrentUser?.Id == profileId)
+            {
+                CurrentUser = null;
+            }
+        }
     }
 }

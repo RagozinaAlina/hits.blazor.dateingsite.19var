@@ -1,0 +1,52 @@
+﻿@page "/chats"
+@rendermode InteractiveServer
+@inject DatingService DatingService
+@inject NavigationManager Nav
+
+<h3>Мои чаты</h3>
+
+@if (DatingService.CurrentUser == null)
+{
+    <div class="alert alert-warning">
+        Вы не авторизованы. Перейдите в раздел <a href="/profiles">Анкеты</a> и войдите, чтобы увидеть свои переписки.
+    </div>
+}
+else if (!partners.Any())
+{
+    <div class="alert alert-info">
+        У вас пока нет активных диалогов. Выберите собеседника в разделе <a href="/profiles">Анкеты</a>.
+    </div>
+}
+else
+{
+    <div class="list-group" style="max-width: 500px;">
+        @foreach (var user in partners)
+        {
+            <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                    @onclick="() => OpenChat(user.Id)">
+                <div>
+                    <strong>@user.Name</strong>, @user.Age
+                    <div class="text-muted small">@user.City</div>
+                </div>
+                <span class="badge bg-primary rounded-pill">Открыть чат</span>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    private List<UserProfile> partners = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (DatingService.CurrentUser != null)
+        {
+            partners = await DatingService.GetChatPartnersAsync(DatingService.CurrentUser.Id);
+        }
+    }
+
+    private void OpenChat(int targetUserId)
+    {
+        Nav.NavigateTo($"/chat/{targetUserId}");
+    }
+}

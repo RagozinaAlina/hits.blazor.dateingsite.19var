@@ -34,6 +34,32 @@ namespace DatingSite.Data
                 new UserProfile { Id = 6, Name = "Артем", Age = 25, City = "Екатеринбург", Bio = "Хожу в тренажерный зал, по вечерам смотрю триллеры и читаю биографии." }
             );
 
+            // Привязываем интересы к анкетам в промежуточной таблице БД
+            builder.Entity<UserProfile>().HasMany(u => u.Interests).WithMany(i => i.Users).UsingEntity(j => j.HasData(
+                new { UsersId = 1, InterestsId = 3 },
+                new { UsersId = 1, InterestsId = 4 },
+                new { UsersId = 1, InterestsId = 6 },
+                    
+                new { UsersId = 2, InterestsId = 1 },
+                new { UsersId = 2, InterestsId = 2 },
+                new { UsersId = 2, InterestsId = 5 },
+
+                new { UsersId = 3, InterestsId = 2 },
+                new { UsersId = 3, InterestsId = 5 },
+                    
+                new { UsersId = 4, InterestsId = 4 },
+                new { UsersId = 4, InterestsId = 6 },
+                   
+                new { UsersId = 5, InterestsId = 1 },
+                new { UsersId = 5, InterestsId = 3 },
+                new { UsersId = 5, InterestsId = 5 },
+                   
+                new { UsersId = 6, InterestsId = 2 },
+                new { UsersId = 6, InterestsId = 3 },
+                new { UsersId = 6, InterestsId = 6 }
+                ));
+
+
             // Настраиваем связи сообщений 
             builder.Entity<ChatMessage>()
                 .HasOne(m => m.Sender)

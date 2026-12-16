@@ -257,6 +257,88 @@ namespace DatingSite.Migrations
                     b.HasIndex("UsersId");
 
                     b.ToTable("InterestUserProfile");
+
+                    b.HasData(
+                        new
+                        {
+                            InterestsId = 3,
+                            UsersId = 1
+                        },
+                        new
+                        {
+                            InterestsId = 4,
+                            UsersId = 1
+                        },
+                        new
+                        {
+                            InterestsId = 6,
+                            UsersId = 1
+                        },
+                        new
+                        {
+                            InterestsId = 1,
+                            UsersId = 2
+                        },
+                        new
+                        {
+                            InterestsId = 2,
+                            UsersId = 2
+                        },
+                        new
+                        {
+                            InterestsId = 5,
+                            UsersId = 2
+                        },
+                        new
+                        {
+                            InterestsId = 2,
+                            UsersId = 3
+                        },
+                        new
+                        {
+                            InterestsId = 5,
+                            UsersId = 3
+                        },
+                        new
+                        {
+                            InterestsId = 4,
+                            UsersId = 4
+                        },
+                        new
+                        {
+                            InterestsId = 6,
+                            UsersId = 4
+                        },
+                        new
+                        {
+                            InterestsId = 1,
+                            UsersId = 5
+                        },
+                        new
+                        {
+                            InterestsId = 3,
+                            UsersId = 5
+                        },
+                        new
+                        {
+                            InterestsId = 5,
+                            UsersId = 5
+                        },
+                        new
+                        {
+                            InterestsId = 2,
+                            UsersId = 6
+                        },
+                        new
+                        {
+                            InterestsId = 3,
+                            UsersId = 6
+                        },
+                        new
+                        {
+                            InterestsId = 6,
+                            UsersId = 6
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

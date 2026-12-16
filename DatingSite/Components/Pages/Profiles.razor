@@ -7,14 +7,34 @@
 
 @if (DatingService.CurrentUser == null)
 {
-    <div class="alert alert-warning">Вы не авторизованы. <a href="/register">Зарегистрируйтесь</a>, чтобы писать сообщения, или войдите без регистрации:
-        <button class="btn btn-sm btn-outline-dark ms-2" @onclick="LoginAsGuest">Войти как гость</button>
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2">
+        <span>Вы не авторизованы. <a href="/register">Создайте анкету</a> или выберите профиль:</span>
+
+        <select class="form-select form-select-sm" style="width: auto;" @bind="selectedLoginUserId">
+            <option value="0"> Выберите человека </option>
+            @foreach (var p in allUsersForLogin)
+            {
+                <option value="@p.Id">@p.Name (@p.City)</option>
+            }
+        </select>
+
+        <button class="btn btn-sm btn-primary"
+                disabled="@(selectedLoginUserId == 0)"
+                @onclick="LoginAsSelectedUser">
+            Войти
+        </button>
+
+        <button class="btn btn-sm btn-outline-dark" @onclick="LoginAsGuest">Войти как гость</button>
     </div>
 }
 else
 {
-    <div class="alert alert-success">
-        Вы вошли как: <strong>@DatingService.CurrentUser.Name</strong>
+    <div class="alert alert-success align-items-center">
+        <div>
+            Вы вошли как: <strong>@DatingService.CurrentUser.Name</strong>
+        </div>
+        <button class="btn btn-sm btn-outline-danger" @onclick="Logout">Выйти</button>
+        <button class="btn btn-sm btn-danger" @onclick="DeleteMyProfile">Удалить анкету</button>
     </div>
 }
 
@@ -24,7 +44,7 @@ else
                value="@searchQuery" @oninput="OnSearchChanged" />
     </div>
     <div class="col-md-4">
-        <select class="form-select" value="@selectedInterestId" @onchange="OnInterestChanged">
+        <select class="form-select" @bind="selectedInterestId" @bind:after="LoadProfilesAsync">
             <option value="0">Все интересы</option>
             @foreach (var interest in allInterests)
             {
@@ -32,6 +52,7 @@ else
             }
         </select>
     </div>
+
 </div>
 
 <div class="row">
@@ -63,12 +84,24 @@ else
 </div>
 
 @code {
+    private int selectedLoginUserId = 0;
     private string searchQuery = string.Empty;
     private int selectedInterestId = 0;
 
     private List<Interest> allInterests = new();
     private List<UserProfile> filteredProfiles = new();
     private List<UserProfile> allUsersForLogin = new();
+
+    private async Task LoginAsSelectedUser()
+    {
+        var user = allUsersForLogin.FirstOrDefault(u => u.Id == selectedLoginUserId);
+        if (user != null)
+        {
+            DatingService.CurrentUser = user;
+            selectedLoginUserId = 0;
+            await LoadProfilesAsync();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -88,14 +121,6 @@ else
         await LoadProfilesAsync();
     }
 
-    private async Task OnInterestChanged(ChangeEventArgs e)
-    {
-        if (int.TryParse(e.Value?.ToString(), out int id))
-        {
-            selectedInterestId = id;
-            await LoadProfilesAsync();
-        }
-    }
 
     private async Task LoginAs(UserProfile user)
     {
@@ -112,5 +137,20 @@ else
     {
         await DatingService.LoginAsGuestAsync();
         await LoadProfilesAsync();
+    }
+
+    private async Task Logout()
+    {
+        DatingService.CurrentUser = null;
+        await LoadProfilesAsync();
+    }
+
+    private async Task DeleteMyProfile()
+    {
+        if (DatingService.CurrentUser != null)
+        {
+            await DatingService.DeleteProfileAsync(DatingService.CurrentUser.Id);
+            await LoadProfilesAsync();
+        }
     }
 }
